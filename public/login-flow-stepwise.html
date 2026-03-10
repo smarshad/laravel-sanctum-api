@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Flow Stepwise Doc</title>
+    <style>
+        :root {
+            --bg: #f7f2e8;
+            --panel: #fffaf2;
+            --ink: #201a17;
+            --muted: #62574e;
+            --line: rgba(70, 52, 40, 0.14);
+            --accent: #b44d25;
+            --accent-2: #1a615d;
+            --shadow: 0 18px 42px rgba(46, 31, 21, 0.12);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(180, 77, 37, 0.15), transparent 28%),
+                radial-gradient(circle at top right, rgba(26, 97, 93, 0.14), transparent 28%),
+                linear-gradient(180deg, #fcf8f1 0%, var(--bg) 100%);
+        }
+
+        .wrap {
+            width: min(1100px, calc(100vw - 32px));
+            margin: 28px auto 40px;
+        }
+
+        .hero,
+        .section {
+            background: rgba(255, 250, 242, 0.92);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: 34px;
+        }
+
+        .section {
+            margin-top: 22px;
+            padding: 24px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            margin-bottom: 12px;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font: 700 12px/1.2 Verdana, sans-serif;
+        }
+
+        h1, h2, h3 {
+            margin: 0 0 12px;
+            line-height: 1.08;
+        }
+
+        h1 {
+            font-size: clamp(2.3rem, 6vw, 4.2rem);
+            max-width: 10ch;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+        }
+
+        h3 {
+            font-size: 1.15rem;
+        }
+
+        p, li, td, th {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .grid.two {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .card {
+            padding: 18px;
+            border-radius: 18px;
+            background: var(--panel);
+            border: 1px solid var(--line);
+        }
+
+        .path,
+        code,
+        pre {
+            font-family: "Courier New", monospace;
+        }
+
+        .path {
+            color: var(--accent-2);
+            font-size: 0.95rem;
+        }
+
+        pre {
+            margin: 12px 0 0;
+            padding: 16px;
+            overflow: auto;
+            border-radius: 16px;
+            background: #221b16;
+            color: #f4e4cb;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            vertical-align: top;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        th {
+            color: var(--ink);
+            font: 700 0.84rem/1.2 Verdana, sans-serif;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <section class="hero">
+            <span class="eyebrow">Separate Login Documentation</span>
+            <h1>Login API Flow Step By Step</h1>
+            <p>
+                Yeh doc login module ke liye hai. Current codebase mein login route abhi bana hua nahi hai, isliye yeh file
+                implementation guide ke form mein likhi gayi hai. Tum isko follow karke login clean architecture style mein bana sakte ho.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 1</span>
+            <h2>API Call</h2>
+            <pre>POST http://127.0.0.1:8000/api/login</pre>
+            <p>Request body example:</p>
+            <pre>{
+  "email": "arshad@example.com",
+  "password": "Password123"
+}</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 2</span>
+            <h2>Route</h2>
+            <pre>Route::post('/login', [AuthController::class, 'login']);</pre>
+            <p>
+                Jab client <code>/api/login</code> hit karega, route request ko <code>AuthController::login()</code> ke paas bhejegi.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 3</span>
+            <h2>Controller Thin Rakho</h2>
+            <pre>public function login(LoginRequest $request): JsonResponse
+{
+    $loginResult = $this->authService->login($request->toDto());
+    $resource = new LoginResource($loginResult, 'User logged in successfully.');
+
+    return $resource
+        ->response()
+        ->setStatusCode(Response::HTTP_OK);
+}</pre>
+            <p>
+                Controller ka kaam sirf request lena, service ko call karna, aur resource return karna hona chahiye.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 4</span>
+            <h2>LoginRequest Validation</h2>
+            <pre>class LoginRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ];
+    }
+
+    public function toDto(): LoginData
+    {
+        return LoginData::fromArray($this->validated());
+    }
+}</pre>
+
+            <div class="grid two">
+                <div class="card">
+                    <h3>Validation kya karegi?</h3>
+                    <ul>
+                        <li><code>email</code> field required hai</li>
+                        <li><code>email</code> valid email format mein hona chahiye</li>
+                        <li><code>password</code> required hai</li>
+                        <li><code>password</code> string honi chahiye</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Validation fail hone par</h3>
+                    <p>
+                        Controller execute nahi hogi. FormRequest validation fail karegi aur app ka exception handler
+                        <code>422</code> JSON response return karega.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 5</span>
+            <h2>DTO Banao</h2>
+            <pre>class LoginData
+{
+    public function __construct(
+        public readonly string $email,
+        public readonly string $password,
+    ) {
+    }
+
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            email: $data['email'],
+            password: $data['password'],
+        );
+    }
+}</pre>
+            <p>
+                DTO ka kaam validated login data ko service tak safely carry karna hai.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 6</span>
+            <h2>Service Mein Login Logic</h2>
+            <pre>public function login(LoginData $loginData): array
+{
+    $user = $this->userRepository->findByEmail($loginData->email);
+
+    if (! $user || ! Hash::check($loginData->password, $user->password)) {
+        throw ValidationException::withMessages([
+            'email' => ['Invalid credentials.'],
+        ]);
+    }
+
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    return [
+        'user' => $user,
+        'token' => $token,
+    ];
+}</pre>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Line</th>
+                        <th>Kaam</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>findByEmail()</code></td>
+                        <td>User ko email ke basis par database se nikalta hai.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Hash::check()</code></td>
+                        <td>Plain password ko stored hashed password se compare karta hai.</td>
+                    </tr>
+                    <tr>
+                        <td><code>ValidationException::withMessages()</code></td>
+                        <td>Wrong credentials par clean validation-style error return karta hai.</td>
+                    </tr>
+                    <tr>
+                        <td><code>createToken()</code></td>
+                        <td>Sanctum token generate karta hai.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 7</span>
+            <h2>Repository Mein Email Lookup</h2>
+            <pre>public function findByEmail(string $email): ?User
+{
+    return User::query()
+        ->where('email', $email)
+        ->first();
+}</pre>
+            <p>
+                Repository ka kaam sirf database query chalana hai. Login logic yahan nahi aana chahiye.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 8</span>
+            <h2>LoginResource Se JSON Format Karo</h2>
+            <pre>class LoginResource extends JsonResource
+{
+    public function __construct(
+        mixed $resource,
+        private readonly string $message,
+    ) {
+        parent::__construct($resource);
+    }
+
+    public function toArray(Request $request): array
+    {
+        return [
+            'success' => true,
+            'message' => $this->message,
+            'data' => [
+                'user' => new UserDataResource($this->resource['user']),
+                'token' => $this->resource['token'],
+            ],
+        ];
+    }
+}</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Success Response</span>
+            <h2>Final JSON</h2>
+            <pre>{
+  "success": true,
+  "message": "User logged in successfully.",
+  "data": {
+    "user": {
+      "id": 1,
+      "name": "Arshad Khan",
+      "email": "arshad@example.com",
+      "created_at": "2026-03-10T06:30:00.000000Z",
+      "updated_at": "2026-03-10T06:30:00.000000Z"
+    },
+    "token": "1|xxxxx"
+  }
+}</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Error Response</span>
+            <h2>Wrong Credentials Par Kya Milega</h2>
+            <pre>{
+  "success": false,
+  "message": "Validation failed.",
+  "errors": {
+    "email": [
+      "Invalid credentials."
+    ]
+  }
+}</pre>
+            <p>
+                Yahan login fail ko bhi validation-style response banaya gaya hai, taaki frontend ko ek hi type ka error format mile.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Build Order</span>
+            <h2>Login Module Banane Ka Best Order</h2>
+            <pre>1. LoginRequest
+2. LoginData DTO
+3. Repository method: findByEmail()
+4. AuthService login() method
+5. LoginResource
+6. Controller login() method
+7. Route</pre>
+        </section>
+    </main>
+</body>
+</html>

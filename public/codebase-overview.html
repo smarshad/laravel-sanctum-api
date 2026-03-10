@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanctum Codebase Overview</title>
+    <style>
+        :root {
+            --bg: #f5efe4;
+            --panel: rgba(255, 250, 242, 0.84);
+            --panel-strong: #fffaf2;
+            --ink: #1f1a17;
+            --muted: #65574e;
+            --line: rgba(68, 47, 33, 0.14);
+            --accent: #a33d1d;
+            --accent-2: #115e59;
+            --shadow: 0 20px 50px rgba(53, 33, 18, 0.12);
+            --radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(163, 61, 29, 0.18), transparent 30%),
+                radial-gradient(circle at top right, rgba(17, 94, 89, 0.16), transparent 30%),
+                linear-gradient(180deg, #fbf7ef 0%, var(--bg) 100%);
+        }
+
+        .grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.05;
+            background-image:
+                linear-gradient(transparent 0, transparent 49%, #000 50%, transparent 51%, transparent 100%);
+            background-size: 100% 4px;
+        }
+
+        .shell {
+            width: min(1180px, calc(100vw - 32px));
+            margin: 32px auto 48px;
+        }
+
+        .hero,
+        .section {
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding: 36px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            right: -80px;
+            top: -80px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(163, 61, 29, 0.18), transparent 70%);
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-family: "Trebuchet MS", Verdana, sans-serif;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-size: 12px;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0 0 12px;
+            line-height: 1.05;
+        }
+
+        h1 {
+            font-size: clamp(2.4rem, 6vw, 4.8rem);
+            max-width: 10ch;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+        }
+
+        h3 {
+            font-size: 1.2rem;
+        }
+
+        p,
+        li,
+        td,
+        th {
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.65;
+        }
+
+        .lead {
+            max-width: 66ch;
+            font-size: 1.08rem;
+            margin: 18px 0 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin-top: 28px;
+        }
+
+        .stat {
+            padding: 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.56);
+            border: 1px solid var(--line);
+        }
+
+        .stat strong {
+            display: block;
+            color: var(--ink);
+            font-size: 1.8rem;
+        }
+
+        .grid {
+            display: grid;
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .grid.two {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .grid.three {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+
+        .section {
+            padding: 28px;
+            margin-top: 22px;
+        }
+
+        .card {
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .path,
+        code,
+        pre {
+            font-family: "Courier New", Courier, monospace;
+        }
+
+        .path {
+            color: var(--accent-2);
+            font-size: 0.94rem;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .timeline {
+            display: grid;
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 52px 1fr;
+            gap: 14px;
+            align-items: start;
+            padding: 16px;
+            border-radius: 18px;
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+        }
+
+        .badge {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), #d46c3f);
+            font-family: "Trebuchet MS", Verdana, sans-serif;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--ink);
+            font-family: "Trebuchet MS", Verdana, sans-serif;
+            font-size: 0.92rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        pre {
+            margin: 0;
+            padding: 18px;
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: #201914;
+            color: #f8e8d1;
+            font-size: 0.92rem;
+        }
+
+        .footer {
+            margin-top: 22px;
+            padding: 20px 24px;
+            border-radius: 18px;
+            background: rgba(17, 94, 89, 0.08);
+            border: 1px solid rgba(17, 94, 89, 0.16);
+        }
+
+        @media (max-width: 640px) {
+            .hero,
+            .section {
+                padding: 22px;
+            }
+
+            .step {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grain"></div>
+
+    <main class="shell">
+        <section class="hero">
+            <span class="eyebrow">Laravel Architecture Overview</span>
+            <h1>Sanctum User API Codebase</h1>
+            <p class="lead">
+                This project is a compact Laravel 12 API that manages user registration and user CRUD using a clean architecture split:
+                request validation in Form Requests, data transport through DTOs, business rules in a Service, persistence in a Repository,
+                and output formatting in API Resources.
+            </p>
+
+            <div class="stats">
+                <div class="stat">
+                    <strong>6</strong>
+                    <span>Active API routes</span>
+                </div>
+                <div class="stat">
+                    <strong>5</strong>
+                    <span>Architecture layers</span>
+                </div>
+                <div class="stat">
+                    <strong>2</strong>
+                    <span>DTO classes</span>
+                </div>
+                <div class="stat">
+                    <strong>3</strong>
+                    <span>Feature tests in user flow</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Big Picture</span>
+            <h2>What This Codebase Does</h2>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Primary responsibility</h3>
+                    <p>
+                        Exposes a REST-style JSON API for registering users, listing users with pagination and search, showing a single user,
+                        updating user records, and deleting users.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Current domain focus</h3>
+                    <p>
+                        The active domain is the <strong>User</strong> module. Most custom code is centered around moving user data through a
+                        predictable pipeline instead of mixing validation, hashing, database writes, and formatting inside one controller.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Layered Design</span>
+            <h2>Architecture Breakdown</h2>
+            <div class="grid three">
+                <article class="card">
+                    <h3>Controller</h3>
+                    <p class="path">app/Http/Controllers/Api/UserController.php</p>
+                    <p>Thin entry point. Receives validated requests, forwards DTOs to the service, returns resource responses.</p>
+                </article>
+                <article class="card">
+                    <h3>Form Requests</h3>
+                    <p class="path">app/Http/Requests/*</p>
+                    <p>Own all validation rules and convert validated input into DTO objects through <code>toDto()</code>.</p>
+                </article>
+                <article class="card">
+                    <h3>DTOs</h3>
+                    <p class="path">app/DTOs/*</p>
+                    <p>Carry validated data from the HTTP layer to the service layer without exposing raw request objects.</p>
+                </article>
+                <article class="card">
+                    <h3>Service</h3>
+                    <p class="path">app/Services/UserService.php</p>
+                    <p>Contains business actions like password hashing, orchestration, and repository usage.</p>
+                </article>
+                <article class="card">
+                    <h3>Repository</h3>
+                    <p class="path">app/Repositories/*</p>
+                    <p>Encapsulates Eloquent operations, searching, pagination, lookup, update, and delete logic.</p>
+                </article>
+                <article class="card">
+                    <h3>Resources</h3>
+                    <p class="path">app/Http/Resources/*</p>
+                    <p>Standardize the JSON envelope so API responses stay consistent for both single records and paginated lists.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Request Lifecycle</span>
+            <h2>How A Request Moves Through The App</h2>
+            <div class="timeline">
+                <div class="step">
+                    <div class="badge">1</div>
+                    <div>
+                        <h3>Route resolution</h3>
+                        <p><code>routes/api.php</code> maps HTTP verbs to <code>UserController</code> methods, including <code>POST /api/register</code> and <code>Route::apiResource('users')</code>.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="badge">2</div>
+                    <div>
+                        <h3>Validation at the edge</h3>
+                        <p>The Form Request validates input, then converts it to a DTO. The controller never reads raw fields directly.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="badge">3</div>
+                    <div>
+                        <h3>Business logic in the service</h3>
+                        <p><code>UserService</code> decides how data should be processed. For create and update, it hashes passwords before persistence.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="badge">4</div>
+                    <div>
+                        <h3>Persistence in the repository</h3>
+                        <p><code>EloquentUserRepository</code> talks to the <code>User</code> model, applies search filters, paginates results, and throws model not found errors when needed.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="badge">5</div>
+                    <div>
+                        <h3>Formatting in resources</h3>
+                        <p>The controller wraps the result in <code>UserResource</code>, <code>UserCollection</code>, or <code>MessageResource</code> so every response uses the same top-level keys.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Endpoints</span>
+            <h2>Active API Surface</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Controller Method</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>POST</td>
+                        <td><code>/api/register</code></td>
+                        <td><code>register()</code></td>
+                        <td>Public user registration endpoint.</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td><code>/api/users</code></td>
+                        <td><code>index()</code></td>
+                        <td>Paginated listing with optional <code>search</code>, <code>email</code>, and <code>per_page</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>POST</td>
+                        <td><code>/api/users</code></td>
+                        <td><code>store()</code></td>
+                        <td>Administrative-style create endpoint using the same creation flow as register.</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td><code>/api/users/{user}</code></td>
+                        <td><code>show()</code></td>
+                        <td>Fetch a single user by numeric id.</td>
+                    </tr>
+                    <tr>
+                        <td>PUT/PATCH</td>
+                        <td><code>/api/users/{user}</code></td>
+                        <td><code>update()</code></td>
+                        <td>Update name, email, and optionally password.</td>
+                    </tr>
+                    <tr>
+                        <td>DELETE</td>
+                        <td><code>/api/users/{user}</code></td>
+                        <td><code>destroy()</code></td>
+                        <td>Delete a user record.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Key Files</span>
+            <h2>File Map By Responsibility</h2>
+            <div class="grid two">
+                <article class="card">
+                    <h3>HTTP layer</h3>
+                    <ul>
+                        <li><span class="path">app/Http/Controllers/Api/UserController.php</span></li>
+                        <li><span class="path">app/Http/Requests/RegisterRequest.php</span></li>
+                        <li><span class="path">app/Http/Requests/User/IndexUserRequest.php</span></li>
+                        <li><span class="path">app/Http/Requests/User/UpdateUserRequest.php</span></li>
+                        <li><span class="path">app/Http/Resources/UserResource.php</span></li>
+                        <li><span class="path">app/Http/Resources/UserCollection.php</span></li>
+                        <li><span class="path">app/Http/Resources/MessageResource.php</span></li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Domain and data flow</h3>
+                    <ul>
+                        <li><span class="path">app/DTOs/UserData.php</span></li>
+                        <li><span class="path">app/DTOs/UserFilterData.php</span></li>
+                        <li><span class="path">app/Services/UserService.php</span></li>
+                        <li><span class="path">app/Repositories/Contracts/UserRepositoryInterface.php</span></li>
+                        <li><span class="path">app/Repositories/EloquentUserRepository.php</span></li>
+                        <li><span class="path">app/Models/User.php</span></li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Application wiring</h3>
+                    <ul>
+                        <li><span class="path">routes/api.php</span></li>
+                        <li><span class="path">app/Providers/AppServiceProvider.php</span></li>
+                        <li><span class="path">bootstrap/app.php</span></li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Database and tests</h3>
+                    <ul>
+                        <li><span class="path">database/migrations/0001_01_01_000000_create_users_table.php</span></li>
+                        <li><span class="path">database/migrations/2026_03_10_053824_create_personal_access_tokens_table.php</span></li>
+                        <li><span class="path">database/migrations/2026_03_10_120000_add_name_index_to_users_table.php</span></li>
+                        <li><span class="path">tests/Feature/Api/UserApiTest.php</span></li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Implementation Notes</span>
+            <h2>Important Design Decisions</h2>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Repository binding</h3>
+                    <p>
+                        <code>AppServiceProvider</code> binds <code>UserRepositoryInterface</code> to
+                        <code>EloquentUserRepository</code>. That means the service depends on an abstraction, not the concrete Eloquent class.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Password handling</h3>
+                    <p>
+                        Password hashing happens in the service layer, not the controller and not the repository. That keeps business rules centralized.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Search and pagination</h3>
+                    <p>
+                        The repository supports free-text search across <code>name</code> and <code>email</code>, exact email filtering,
+                        and configurable pagination size through <code>per_page</code>.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Consistent JSON errors</h3>
+                    <p>
+                        <code>bootstrap/app.php</code> converts validation failures and not-found exceptions into API-friendly JSON responses
+                        with the same <code>success</code>, <code>message</code>, and <code>errors</code> structure.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Response Shape</span>
+            <h2>JSON Contract</h2>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Successful single-item response</h3>
+                    <pre>{
+  "success": true,
+  "message": "User retrieved successfully.",
+  "data": {
+    "id": 1,
+    "name": "Jane Doe",
+    "email": "jane@example.com",
+    "created_at": "2026-03-10T06:30:00.000000Z",
+    "updated_at": "2026-03-10T06:30:00.000000Z"
+  }
+}</pre>
+                </article>
+                <article class="card">
+                    <h3>Paginated list response</h3>
+                    <pre>{
+  "success": true,
+  "message": "Users retrieved successfully.",
+  "data": [],
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 15,
+    "total": 3
+  },
+  "links": {
+    "first": "...",
+    "last": "...",
+    "prev": null,
+    "next": null
+  }
+}</pre>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Database</span>
+            <h2>Persistence Layer Summary</h2>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Users table</h3>
+                    <p>
+                        The base migration creates the <code>users</code> table with standard Laravel authentication columns:
+                        <code>id</code>, <code>name</code>, <code>email</code>, <code>email_verified_at</code>, <code>password</code>,
+                        <code>remember_token</code>, and timestamps.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Search support</h3>
+                    <p>
+                        An extra migration adds an index on <code>name</code> to make name-based filtering less expensive as the table grows.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Testing</span>
+            <h2>What Is Covered</h2>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Feature coverage</h3>
+                    <ul>
+                        <li>Registration creates a user and returns HTTP 201.</li>
+                        <li>Index supports search and paginated output.</li>
+                        <li>Update modifies an existing record.</li>
+                        <li>Delete removes the record from the database.</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Local environment note</h3>
+                    <p>
+                        The test file exists and is valid, but running it in the current environment requires the SQLite PDO driver to be installed,
+                        because the local test setup is using SQLite.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <div class="footer">
+            <strong>How to use this file:</strong>
+            Open <code>public/codebase-overview.html</code> directly, or run the Laravel app and visit
+            <code>/codebase-overview.html</code> in the browser.
+        </div>
+    </main>
+</body>
+</html>

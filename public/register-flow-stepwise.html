@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Flow Stepwise Doc</title>
+    <style>
+        :root {
+            --bg: #f6f1e8;
+            --paper: #fffaf2;
+            --panel: rgba(255, 250, 242, 0.9);
+            --ink: #201a17;
+            --muted: #5f554d;
+            --line: rgba(76, 54, 39, 0.14);
+            --accent: #b14b26;
+            --accent-2: #165c59;
+            --shadow: 0 18px 44px rgba(48, 32, 22, 0.12);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background:
+                radial-gradient(circle at top left, rgba(177, 75, 38, 0.16), transparent 28%),
+                radial-gradient(circle at top right, rgba(22, 92, 89, 0.14), transparent 28%),
+                linear-gradient(180deg, #fcf8f1 0%, var(--bg) 100%);
+            color: var(--ink);
+        }
+
+        .wrap {
+            width: min(1120px, calc(100vw - 32px));
+            margin: 28px auto 40px;
+        }
+
+        .hero,
+        .section {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero {
+            padding: 34px;
+        }
+
+        .section {
+            padding: 26px;
+            margin-top: 22px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font: 700 12px/1.2 Verdana, sans-serif;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        h1, h2, h3 {
+            margin: 0 0 12px;
+            line-height: 1.08;
+        }
+
+        h1 {
+            font-size: clamp(2.3rem, 6vw, 4.4rem);
+            max-width: 11ch;
+        }
+
+        h2 {
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+        }
+
+        h3 {
+            font-size: 1.18rem;
+        }
+
+        p, li, td, th {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 1rem;
+        }
+
+        .lead {
+            max-width: 70ch;
+            font-size: 1.05rem;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .chip {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.56);
+            font: 600 0.92rem/1.2 Verdana, sans-serif;
+            color: var(--ink);
+        }
+
+        .steps {
+            display: grid;
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 14px;
+            padding: 18px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: var(--paper);
+        }
+
+        .num {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), #d57748);
+            font: 700 1.1rem/1 Verdana, sans-serif;
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .grid.two {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .card {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--paper);
+        }
+
+        code,
+        pre,
+        .path {
+            font-family: "Courier New", monospace;
+        }
+
+        .path {
+            color: var(--accent-2);
+            font-size: 0.95rem;
+        }
+
+        pre {
+            margin: 12px 0 0;
+            padding: 16px;
+            border-radius: 16px;
+            overflow: auto;
+            background: #221b16;
+            color: #f4e5cc;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: top;
+            padding: 12px 10px;
+        }
+
+        th {
+            color: var(--ink);
+            font: 700 0.85rem/1.2 Verdana, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .good {
+            border-left: 5px solid var(--accent-2);
+        }
+
+        .warn {
+            border-left: 5px solid var(--accent);
+        }
+
+        @media (max-width: 700px) {
+            .step {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="wrap">
+        <section class="hero">
+            <span class="eyebrow">Stepwise Register Documentation</span>
+            <h1>Register API Flow Samjho Step By Step</h1>
+            <p class="lead">
+                Yeh doc current codebase ke actual flow ko explain karta hai. Purane example mein <code>AuthController</code> directly
+                <code>User::create()</code> call karta tha, lekin ab humne clean architecture use ki hai. Isliye current flow
+                <code>Route -&gt; RegisterRequest -&gt; DTO -&gt; Service -&gt; Repository -&gt; Resource -&gt; JSON Response</code> hai.
+            </p>
+
+            <div class="chips">
+                <div class="chip">Endpoint: POST /api/register</div>
+                <div class="chip">HTTP Status: 201</div>
+                <div class="chip">Validation Errors: 422</div>
+                <div class="chip">Not Found: 404</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 1</span>
+            <h2>API Call Lagti Hai</h2>
+            <div class="card good">
+                <p>Sabse pehle client ya frontend is endpoint ko call karega:</p>
+                <pre>POST http://127.0.0.1:8000/api/register</pre>
+                <p>Request body example:</p>
+                <pre>{
+  "name": "Arshad Khan",
+  "email": "arshad@example.com",
+  "password": "Password123"
+}</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 2</span>
+            <h2>Route Hit Hoti Hai</h2>
+            <p class="path">routes/api.php</p>
+            <pre>Route::post('/register', [UserController::class, 'register']);</pre>
+            <p>
+                Jab <code>/api/register</code> hit hota hai, Laravel is request ko <code>UserController::register()</code> ke paas bhejta hai.
+                Purane example mein <code>AuthController</code> tha, lekin current refactor mein actual controller <code>UserController</code> hai.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 3</span>
+            <h2>Controller Method Call Hoti Hai</h2>
+            <p class="path">app/Http/Controllers/Api/UserController.php</p>
+            <pre>public function register(RegisterRequest $request): JsonResponse
+{
+    $user = $this->userService->create($request->toDto());
+    $resource = new UserResource($user, 'User registered successfully.');
+
+    return $resource
+        ->response()
+        ->setStatusCode(Response::HTTP_CREATED);
+}</pre>
+            <p>
+                Yahan ek important baat hai: controller khud validation nahi karta, password hash nahi karta, aur database mein directly save bhi nahi karta.
+                Controller sirf request receive karta hai, DTO banwata hai, service ko call karta hai, aur final resource response return karta hai.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 4</span>
+            <h2>Sabse Pehle RegisterRequest Validate Karta Hai</h2>
+            <p class="path">app/Http/Requests/RegisterRequest.php</p>
+            <pre>class RegisterRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name' =&gt; ['required', 'string', 'min:3', 'max:255'],
+            'email' =&gt; ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' =&gt; ['required', 'string', 'min:8', 'max:255'],
+        ];
+    }
+
+    public function toDto(): UserData
+    {
+        return UserData::fromStoreArray($this-&gt;validated());
+    }
+}</pre>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Is step mein kya hota hai?</h3>
+                    <ul>
+                        <li>Laravel controller ke andar jane se pehle <code>RegisterRequest</code> ko resolve karta hai.</li>
+                        <li><code>authorize()</code> run hota hai. Yahan <code>true</code> hai, isliye request allowed hai.</li>
+                        <li><code>rules()</code> run hoti hain.</li>
+                        <li>Agar data valid hua to hi controller method execute hoti hai.</li>
+                    </ul>
+                </article>
+                <article class="card warn">
+                    <h3>Agar validation fail ho jaye?</h3>
+                    <p>
+                        Controller method bilkul execute nahi hogi. Laravel <code>ValidationException</code> throw karega aur phir
+                        <code>bootstrap/app.php</code> ka exception handler usko JSON response mein convert karega.
+                    </p>
+                </article>
+            </div>
+
+            <div class="grid two">
+                <article class="card">
+                    <h3><code>authorize()</code> detail mein</h3>
+                    <pre>public function authorize(): bool
+{
+    return true;
+}</pre>
+                    <p>
+                        Yeh method decide karta hai ki request allowed hai ya nahi. Yahan <code>true</code> return ho raha hai,
+                        matlab har user registration request allowed hai. Agar yahan <code>false</code> hota, to Laravel
+                        controller ke andar jane se pehle hi request rok deta aur <code>403 Forbidden</code> return karta.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3><code>rules()</code> detail mein</h3>
+                    <pre>public function rules(): array
+{
+    return [
+        'name' => ['required', 'string', 'min:3', 'max:255'],
+        'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+        'password' => ['required', 'string', 'min:8', 'max:255'],
+    ];
+}</pre>
+                    <ul>
+                        <li><code>name</code>: required hai, string hona chahiye, minimum 3 aur maximum 255 characters.</li>
+                        <li><code>email</code>: required hai, valid email format hona chahiye, aur <code>users</code> table mein unique hona chahiye.</li>
+                        <li><code>password</code>: required hai, string hona chahiye, minimum 8 characters honi chahiye.</li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="grid two">
+                <article class="card">
+                    <h3><code>toDto()</code> kya karta hai</h3>
+                    <pre>public function toDto(): UserData
+{
+    return UserData::fromStoreArray($this->validated());
+}</pre>
+                    <p>
+                        <code>$this->validated()</code> sirf wohi data return karta hai jo validation pass kar chuka hai.
+                        Iske baad us clean data ko <code>UserData</code> DTO mein convert kiya jata hai.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Direct request kyun nahi bhejte?</h3>
+                    <p>
+                        Agar service ko pura request object bhej doge, to service HTTP layer par depend karegi.
+                        DTO use karne se service ko sirf clean validated values milti hain, jaise <code>name</code>, <code>email</code>, aur <code>password</code>.
+                    </p>
+                    <p>
+                        Isse architecture clean rehta hai aur service ko test karna bhi easy hota hai.
+                    </p>
+                </article>
+            </div>
+
+            <div class="card warn" style="margin-top: 18px;">
+                <h3>RegisterRequest ka complete role</h3>
+                <ul>
+                    <li>Request ko authorize karna</li>
+                    <li>Input ko validate karna</li>
+                    <li>Sirf validated data ko aage bhejna</li>
+                    <li>Validated data ko DTO mein convert karna</li>
+                    <li>Controller ko clean aur thin rakhna</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 4.1</span>
+            <h2>Validation Error Internally Kaise Return Hota Hai</h2>
+            <p class="path">bootstrap/app.php</p>
+            <pre>$exceptions-&gt;render(function (ValidationException $exception, Request $request) {
+    if (! $request-&gt;expectsJson() &amp;&amp; ! $request-&gt;is('api/*')) {
+        return null;
+    }
+
+    return response()-&gt;json([
+        'success' =&gt; false,
+        'message' =&gt; 'Validation failed.',
+        'errors' =&gt; $exception-&gt;errors(),
+    ], Response::HTTP_UNPROCESSABLE_ENTITY);
+});</pre>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Stage</th>
+                        <th>Kya hota hai</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1. FormRequest resolve</td>
+                        <td>Laravel <code>RegisterRequest</code> object banata hai.</td>
+                    </tr>
+                    <tr>
+                        <td>2. Rules run</td>
+                        <td><code>required</code>, <code>email</code>, <code>unique</code>, <code>min</code> jaise rules check hote hain.</td>
+                    </tr>
+                    <tr>
+                        <td>3. Validation fail</td>
+                        <td><code>ValidationException</code> throw hoti hai.</td>
+                    </tr>
+                    <tr>
+                        <td>4. Exception render</td>
+                        <td><code>bootstrap/app.php</code> us exception ko catch karke JSON mein convert karta hai.</td>
+                    </tr>
+                    <tr>
+                        <td>5. Response</td>
+                        <td>Client ko <code>422 Unprocessable Entity</code> milta hai.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <p>Validation error response example:</p>
+            <pre>{
+  "success": false,
+  "message": "Validation failed.",
+  "errors": {
+    "name": [
+      "The name field is required."
+    ],
+    "email": [
+      "The email field must be a valid email address."
+    ],
+    "password": [
+      "The password field must be at least 8 characters."
+    ]
+  }
+}</pre>
+
+            <p>Duplicate email case mein example:</p>
+            <pre>{
+  "success": false,
+  "message": "Validation failed.",
+  "errors": {
+    "email": [
+      "The email has already been taken."
+    ]
+  }
+}</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 5</span>
+            <h2>Validation Pass Hone Ke Baad DTO Banta Hai</h2>
+            <p>
+                Jab request valid ho jati hai tab controller yeh call karta hai:
+            </p>
+            <pre>$this->userService->create($request->toDto())</pre>
+            <p>
+                <code>$request->toDto()</code> validated data ko <code>UserData</code> object mein convert karta hai. Iska faida yeh hai ki
+                service ko raw HTTP request object nahi milta, sirf clean validated data milta hai.
+            </p>
+
+            <p class="path">app/DTOs/UserData.php</p>
+            <pre>class UserData
+{
+    public function __construct(
+        public readonly ?string $name = null,
+        public readonly ?string $email = null,
+        public readonly ?string $password = null,
+    ) {
+    }
+}</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 5.1</span>
+            <h2>Service Layer Business Logic Handle Karti Hai</h2>
+            <p class="path">app/Services/UserService.php</p>
+            <pre>public function create(UserData $userData): User
+{
+    $attributes = $userData->toStoreArray();
+    $attributes['password'] = Hash::make($attributes['password']);
+
+    return $this->userRepository->create($attributes);
+}</pre>
+            <div class="grid two">
+                <article class="card">
+                    <h3>Yahan kya kaam ho raha hai?</h3>
+                    <ul>
+                        <li><code>UserData</code> ko normal array mein convert kiya ja raha hai.</li>
+                        <li>Password plain text mein save nahi hota.</li>
+                        <li><code>Hash::make()</code> se password hash kiya ja raha hai.</li>
+                        <li>Save karne ke liye repository ko call kiya ja raha hai.</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3>Service mein hi kyon?</h3>
+                    <p>
+                        Yeh business rule hai ki password always hash hoke save ho. Isliye yeh controller ya repository mein nahi,
+                        service layer mein rakha gaya hai.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 6</span>
+            <h2>Repository Database Operation Karti Hai</h2>
+            <p class="path">app/Repositories/EloquentUserRepository.php</p>
+            <pre>public function create(array $attributes): User
+{
+    return User::query()->create($attributes);
+}</pre>
+            <p>
+                Ab actual database insert yahin hota hai. Repository <code>User</code> model use karke row create karti hai.
+                Yahan se ek saved <code>User</code> model service ko wapas milta hai.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 7</span>
+            <h2>Resource Response Ko Format Karta Hai</h2>
+            <p class="path">app/Http/Resources/UserResource.php</p>
+            <pre>public function toArray(Request $request): array
+{
+    return [
+        'success' => true,
+        'message' => $this->message,
+        'data' => (new UserDataResource($this->resource))->toArray($request),
+    ];
+}</pre>
+            <p>
+                Resource ka kaam response ko standard structure mein convert karna hai. Isliye har successful single-user response ka same JSON shape rehta hai.
+            </p>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Step 8</span>
+            <h2>Final JSON Client Ko Return Hoti Hai</h2>
+            <p>
+                Controller resource ko resolve karke <code>201 Created</code> ke saath return karta hai.
+            </p>
+            <pre>{
+  "success": true,
+  "message": "User registered successfully.",
+  "data": {
+    "id": 1,
+    "name": "Arshad Khan",
+    "email": "arshad@example.com",
+    "created_at": "2026-03-10T06:30:00.000000Z",
+    "updated_at": "2026-03-10T06:30:00.000000Z"
+  }
+}</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Quick Compare</span>
+            <h2>Purana Flow vs Current Refactored Flow</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Purana</th>
+                        <th>Abhi ka current refactor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Route -&gt; AuthController</td>
+                        <td>Route -&gt; UserController</td>
+                    </tr>
+                    <tr>
+                        <td>Controller direct <code>User::create()</code></td>
+                        <td>Controller service ko call karta hai</td>
+                    </tr>
+                    <tr>
+                        <td>Validation aur save logic closely coupled</td>
+                        <td>Validation Request mein, business Service mein, DB Repository mein</td>
+                    </tr>
+                    <tr>
+                        <td>Raw JSON response</td>
+                        <td>Resource-based structured JSON response</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">One Line Summary</span>
+            <h2>Register Flow ka Short Formula</h2>
+            <pre>Client Request
+-> Route
+-> RegisterRequest validation
+-> toDto()
+-> UserService::create()
+-> password hash
+-> UserRepository::create()
+-> UserResource
+-> JSON response (201)</pre>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Build Order</span>
+            <h2>Pehle Kya Banana Chahiye: DTO Ya Request?</h2>
+            <div class="grid two">
+                <article class="card good">
+                    <h3>Recommended order</h3>
+                    <p>
+                        Practical aur clean order yeh hai:
+                    </p>
+                    <pre>1. Form Request
+2. DTO
+3. Service
+4. Repository
+5. Resource
+6. Controller
+7. Route</pre>
+                </article>
+                <article class="card">
+                    <h3>Request pehle kyun?</h3>
+                    <ul>
+                        <li>Request define karta hai kaunsa input accept hoga.</li>
+                        <li>Validation rules wahi likhi jati hain.</li>
+                        <li>DTO ka shape usually validated fields ke basis par banta hai.</li>
+                        <li>Isliye pehle request banao, phir uske according DTO banao.</li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="card warn">
+                <h3>Simple rule yaad rakho</h3>
+                <p>
+                    <strong>Request pehle, DTO baad mein.</strong> Pehle tum decide karte ho ki user se kya data lena hai aur usko kaise validate karna hai.
+                    Uske baad us validated data ko carry karne ke liye DTO banta hai.
+                </p>
+                <p>
+                    Register flow ke case mein pehle <code>RegisterRequest</code> bana, phir uske validated fields
+                    <code>name</code>, <code>email</code>, <code>password</code> ko represent karne ke liye <code>UserData</code> DTO use hua.
+                </p>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Repository Deep Dive</span>
+            <h2><code>EloquentUserRepository</code> Kaise Work Karta Hai</h2>
+            <p class="path">app/Repositories/EloquentUserRepository.php</p>
+            <p>
+                Repository ka main kaam hai database se related saare user operations ko ek jagah rakhna.
+                Isse controller aur service ke andar direct <code>User::query()</code>, <code>create()</code>, <code>findOrFail()</code> jaisi calls nahi failti.
+            </p>
+
+            <div class="grid two">
+                <article class="card good">
+                    <h3>Simple meaning</h3>
+                    <p>
+                        Service bolti hai <strong>kya karna hai</strong>, repository handle karti hai <strong>database mein kaise karna hai</strong>.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3>Why interface use hua?</h3>
+                    <p>
+                        Service directly concrete class par depend nahi karti. Woh <code>UserRepositoryInterface</code> par depend karti hai.
+                        Laravel container binding ke through actual implementation <code>EloquentUserRepository</code> milti hai.
+                    </p>
+                    <pre>$this->app->bind(
+    UserRepositoryInterface::class,
+    EloquentUserRepository::class
+);</pre>
+                </article>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+                <h3>Class declaration</h3>
+                <pre>class EloquentUserRepository implements UserRepositoryInterface</pre>
+                <p>
+                    Iska matlab yeh class interface mein defined methods ko implement karti hai.
+                    Agar future mein tum database logic replace karna chaho, to nayi class bana kar same interface implement kar sakte ho.
+                </p>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+                <h3><code>paginate()</code> method</h3>
+                <pre>public function paginate(UserFilterData $filters): LengthAwarePaginator
+{
+    return User::query()
+        ->when($filters->search, function ($query, $search): void {
+            $query->where(function ($nestedQuery) use ($search): void {
+                $nestedQuery
+                    ->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        })
+        ->when($filters->email, function ($query, $email): void {
+            $query->where('email', $email);
+        })
+        ->latest('id')
+        ->paginate($filters->perPage)
+        ->withQueryString();
+}</pre>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Part</th>
+                            <th>Kaam</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>User::query()</code></td>
+                            <td><code>users</code> table ke liye query builder start hota hai.</td>
+                        </tr>
+                        <tr>
+                            <td><code>when($filters-&gt;search)</code></td>
+                            <td>Agar search value aayi hai tabhi name aur email par search lagti hai.</td>
+                        </tr>
+                        <tr>
+                            <td><code>where('name', 'like', ...)</code></td>
+                            <td>Name mein partial match dhundta hai.</td>
+                        </tr>
+                        <tr>
+                            <td><code>orWhere('email', 'like', ...)</code></td>
+                            <td>Email mein bhi partial match dhundta hai.</td>
+                        </tr>
+                        <tr>
+                            <td><code>when($filters-&gt;email)</code></td>
+                            <td>Agar exact email filter aaya ho to exact match lagta hai.</td>
+                        </tr>
+                        <tr>
+                            <td><code>latest('id')</code></td>
+                            <td>Latest users pehle aate hain.</td>
+                        </tr>
+                        <tr>
+                            <td><code>paginate($filters-&gt;perPage)</code></td>
+                            <td>Result paginated form mein return hota hai.</td>
+                        </tr>
+                        <tr>
+                            <td><code>withQueryString()</code></td>
+                            <td>Pagination links mein current query params preserve rehte hain.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>Is method ka result simple array nahi hota. Yeh paginator object return karta hai jise baad mein <code>UserCollection</code> JSON mein convert karti hai.</p>
+            </div>
+
+            <div class="grid two">
+                <article class="card">
+                    <h3><code>create()</code> method</h3>
+                    <pre>public function create(array $attributes): User
+{
+    return User::query()->create($attributes);
+}</pre>
+                    <p>
+                        Yeh method new user row database mein insert karti hai. Important baat:
+                        password yahan hash nahi hota. Hashing already service mein ho chuki hoti hai.
+                    </p>
+                    <p>
+                        Repository ka focus sirf database write karna hai.
+                    </p>
+                </article>
+                <article class="card">
+                    <h3><code>findOrFail()</code> method</h3>
+                    <pre>public function findOrFail(int $id): User
+{
+    return User::query()->findOrFail($id);
+}</pre>
+                    <p>
+                        Agar user mil gaya to <code>User</code> model return hota hai. Agar nahi mila to Laravel
+                        <code>ModelNotFoundException</code> throw karta hai.
+                    </p>
+                    <p>
+                        Tumhare app mein yeh exception JSON <code>404</code> response mein convert ho jata hai.
+                    </p>
+                </article>
+            </div>
+
+            <div class="grid two">
+                <article class="card">
+                    <h3><code>update()</code> method</h3>
+                    <pre>public function update(User $user, array $attributes): User
+{
+    $user->fill($attributes);
+    $user->save();
+
+    return $user->refresh();
+}</pre>
+                    <ul>
+                        <li><code>fill()</code> new values model mein set karta hai.</li>
+                        <li><code>save()</code> database update query chalata hai.</li>
+                        <li><code>refresh()</code> updated fresh model wapas laata hai.</li>
+                    </ul>
+                </article>
+                <article class="card">
+                    <h3><code>delete()</code> method</h3>
+                    <pre>public function delete(User $user): bool
+{
+    return (bool) $user->delete();
+}</pre>
+                    <p>
+                        Yeh existing user record ko delete karti hai aur success/fail ke basis par boolean return karti hai.
+                    </p>
+                </article>
+            </div>
+
+            <div class="card warn" style="margin-top: 18px;">
+                <h3>Register flow mein repository exactly kahan aati hai?</h3>
+                <pre>Controller
+-> Service
+-> Repository
+-> Database
+-> Service
+-> Resource
+-> JSON</pre>
+                <p>
+                    Register flow mein service password hash karti hai, phir repository ko bolti hai:
+                    <code>yeh clean aur prepared data hai, isko database mein save karo</code>.
+                </p>
+            </div>
+
+            <div class="card" style="margin-top: 18px;">
+                <h3>Repository use karne ka fayda</h3>
+                <ul>
+                    <li>Database logic ek jagah rehta hai.</li>
+                    <li>Controller aur service clean rehte hain.</li>
+                    <li>Query logic repeat nahi hota.</li>
+                    <li>Testing easy ho jati hai.</li>
+                    <li>Future mein implementation swap karna easy ho jata hai.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
